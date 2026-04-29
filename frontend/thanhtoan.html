@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thanh Toán — Nhà Hàng</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap');
+:root{--bg:#0f0e0d;--card:#1a1917;--gold:#c9a84c;--gold2:#e8c97a;--text:#f0ebe3;--muted:#7a7167;--border:#2e2b25;--green:#4caf74;--red:#e05a5a;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;gap:8px;height:60px}
+.nav-brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:20px;margin-right:auto}
+.nav-link{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:6px;font-size:14px;transition:.15s;white-space:nowrap}
+.nav-link:hover,.nav-link.active{background:rgba(201,168,76,.1);color:var(--gold)}
+.nav-logout{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;margin-left:8px;font-family:'DM Sans',sans-serif;transition:.15s}
+.nav-logout:hover{border-color:var(--red);color:var(--red)}
+main{padding:32px;max-width:700px;margin:0 auto}
+h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:24px}
+.ban-row{display:flex;align-items:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.ban-row label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+select{background:#111009;border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;cursor:pointer}
+select:focus{border-color:var(--gold)}
+.btn-sm{background:var(--gold);color:#0f0e0d;border:none;border-radius:8px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-sm:hover{background:var(--gold2)}
+.bill-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px}
+.bill-header{text-align:center;margin-bottom:24px;padding-bottom:20px;border-bottom:1px dashed var(--border)}
+.bill-header h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold)}
+.bill-header p{color:var(--muted);font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 0;border-bottom:1px solid var(--border)}
+td{padding:10px 0;border-bottom:1px solid rgba(46,43,37,.5);font-size:14px}
+td:last-child{text-align:right;color:var(--gold)}
+.total-section{border-top:2px solid var(--gold);padding-top:16px;margin-top:8px}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.total-label{font-size:14px;color:var(--muted)}
+.total-val{font-size:24px;font-weight:700;color:var(--gold)}
+.pay-btn{width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;padding:15px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px;transition:.2s;letter-spacing:.04em}
+.pay-btn:hover{background:#3da05f;transform:translateY(-1px)}
+.pay-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.empty-msg{text-align:center;color:var(--muted);padding:40px 0;font-size:15px}
+.success-banner{background:rgba(76,175,116,.15);border:1px solid rgba(76,175,116,.3);border-radius:10px;padding:20px;text-align:center;display:none}
+.success-banner h3{color:var(--green);font-size:20px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-brand">🍽️ Quán Ăn</span>
+  <a class="nav-link" href="dashboard.html">Dashboard</a>
+  <a class="nav-link" href="goimon.html">Gọi Món</a>
+  <a class="nav-link active" href="thanhtoan.html">Thanh Toán</a>
+  <a class="nav-link" href="thucdon.html">Thực Đơn</a>
+  <a class="nav-link" href="thongke.html">Thống Kê</a>
+  <a class="nav-link" href="nhanvien.html">Nhân Viên</a>
+  <button class="nav-logout" onclick="logout()">Đăng xuất</button>
+</nav>
+<main>
+  <h2>💳 Thanh Toán</h2>
+  <div class="ban-row">
+    <label>Chọn bàn:</label>
+    <select id="banSelect"></select>
+    <button class="btn-sm" onclick="loadBill()">Xem hoá đơn</button>
+  </div>
+
+  <div id="billArea"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+requireAuth();
+const urlBan = new URLSearchParams(location.search).get('ban');
+
+async function initBans() {
+  const bans = await apiFetch('/api/ban');
+  const sel = document.getElementById('banSelect');
+  const occupied = bans.filter(b => b.coKhach);
+  if (!occupied.length) {
+    sel.innerHTML = '<option disabled>Không có bàn nào có khách</option>';
+    return;
+  }
+  occupied.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.soBan;
+    opt.textContent = `Bàn ${b.soBan}`;
+    sel.appendChild(opt);
+  });
+  if (urlBan) sel.value = urlBan;
+  loadBill();
+}
+
+async function loadBill() {
+  const soBan = parseInt(document.getElementById('banSelect').value);
+  if (!soBan) return;
+
+  const bans = await apiFetch('/api/ban');
+  const ban = bans.find(b => b.soBan === soBan);
+  const area = document.getElementById('billArea');
+
+  if (!ban || !ban.coKhach || !ban.mon.length) {
+    area.innerHTML = '<div class="empty-msg">Bàn này chưa có đơn hàng</div>';
+    return;
+  }
+
+  let total = 0;
+  let rows = ban.mon.map(item => {
+    const sub = item.gia * item.soLuong;
+    total += sub;
+    return `<tr>
+      <td>${item.ten}</td>
+      <td style="text-align:center">${item.soLuong}</td>
+      <td style="text-align:right;color:var(--muted)">${fmt(item.gia)}</td>
+      <td>${fmt(sub)}</td>
+    </tr>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="bill-card">
+      <div class="bill-header">
+        <h3>🍽️ Hoá Đơn Bàn ${soBan}</h3>
+        <p>${new Date().toLocaleString('vi-VN')}</p>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Món</th><th style="text-align:center">SL</th>
+          <th style="text-align:right">Đơn giá</th><th style="text-align:right">Thành tiền</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="total-section">
+        <div class="total-row">
+          <span class="total-label">Tổng cộng</span>
+          <span class="total-val">${fmt(total)}</span>
+        </div>
+      </div>
+      <button class="pay-btn" id="payBtn" onclick="doPayment(${soBan})">✅ Xác nhận thanh toán</button>
+    </div>
+    <div class="success-banner" id="successBanner">
+      <h3>✅ Thanh toán thành công!</h3>
+      <p>Bàn ${soBan} đã được reset. Cảm ơn quý khách!</p>
+    </div>
+  `;
+}
+
+async function doPayment(soBan) {
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang xử lý...';
+
+  const r = await apiFetch('/api/thanhtoan', {
+    method:'POST',
+    body: JSON.stringify({soBan})
+  });
+
+  if (r.success) {
+    btn.style.display = 'none';
+    document.getElementById('successBanner').style.display = 'block';
+    setTimeout(() => location.href='dashboard.html', 2000);
+  } else {
+    alert('Lỗi: ' + r.message);
+    btn.disabled = false;
+    btn.textContent = 'Xác nhận thanh toán';
+  }
+}
+
+initBans();
+</script>
+</body>
+</html>

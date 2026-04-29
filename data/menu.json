@@ -1,0 +1,68 @@
+[
+  {
+    "danhMuc": "Món ăn",
+    "gia": 35000,
+    "ma": "M01",
+    "ten": "Phở bò tái"
+  },
+  {
+    "danhMuc": "Món ăn",
+    "gia": 45000,
+    "ma": "M02",
+    "ten": "Phở bò nạm viên"
+  },
+  {
+    "danhMuc": "Món ăn",
+    "gia": 45000,
+    "ma": "M03",
+    "ten": "Phở bò tái nạm"
+  },
+  {
+    "danhMuc": "Món ăn",
+    "gia": 40000,
+    "ma": "M04",
+    "ten": "Bún bò"
+  },
+  {
+    "danhMuc": "Món ăn",
+    "gia": 30000,
+    "ma": "M05",
+    "ten": "Hủ tíu"
+  },
+  {
+    "danhMuc": "Món ăn",
+    "gia": 30000,
+    "ma": "M06",
+    "ten": "Bánh canh"
+  },
+  {
+    "danhMuc": "Đồ uống",
+    "gia": 20000,
+    "ma": "N01",
+    "ten": "Trà dâu"
+  },
+  {
+    "danhMuc": "Đồ uống",
+    "gia": 10000,
+    "ma": "N02",
+    "ten": "Nước ngọt"
+  },
+  {
+    "danhMuc": "Đồ uống",
+    "gia": 10000,
+    "ma": "N03",
+    "ten": "Trà tắc"
+  },
+  {
+    "danhMuc": "Đồ uống",
+    "gia": 5000,
+    "ma": "N04",
+    "ten": "Trà đá"
+  },
+  {
+    "danhMuc": "Đồ uống",
+    "gia": 10000,
+    "ma": "NV05",
+    "ten": "Nước mía"
+  }
+]

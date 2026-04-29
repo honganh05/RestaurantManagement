@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Nhà Hàng</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+  --bg:#0f0e0d;--card:#1a1917;--gold:#c9a84c;--gold2:#e8c97a;
+  --text:#f0ebe3;--muted:#7a7167;--border:#2e2b25;--green:#4caf74;--red:#e05a5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+/* NAV */
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;
+  display:flex;align-items:center;gap:8px;height:60px}
+.nav-brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:20px;margin-right:auto}
+.nav-link{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:6px;
+  font-size:14px;transition:.15s;white-space:nowrap}
+.nav-link:hover,.nav-link.active{background:rgba(201,168,76,.1);color:var(--gold)}
+.nav-user{color:var(--muted);font-size:13px;margin-left:8px;padding-left:16px;
+  border-left:1px solid var(--border)}
+.nav-logout{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;margin-left:8px;
+  font-family:'DM Sans',sans-serif;transition:.15s}
+.nav-logout:hover{border-color:var(--red);color:var(--red)}
+/* LAYOUT */
+main{padding:32px;max-width:1200px;margin:0 auto}
+h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:24px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:40px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.stat-icon{font-size:28px;margin-bottom:8px}
+.stat-val{font-size:28px;font-weight:600;color:var(--gold)}
+.stat-label{color:var(--muted);font-size:13px;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+/* TABLE GRID */
+.tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 16px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.table-card:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.table-card.occupied{border-color:var(--red);background:#1f1715}
+.table-card.occupied:hover{border-color:#f07070}
+.table-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--text)}
+.table-status{font-size:12px;margin-top:6px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.table-card:not(.occupied) .table-status{color:var(--green)}
+.table-card.occupied .table-status{color:var(--red)}
+.table-items{color:var(--muted);font-size:12px;margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.green{background:var(--green)}
+.dot.red{background:var(--red)}
+.refresh-btn{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:8px 18px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:13px;margin-bottom:20px;transition:.15s}
+.refresh-btn:hover{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-brand">🍽️ Quán Ăn</span>
+  <a class="nav-link active" href="dashboard.html">Dashboard</a>
+  <a class="nav-link" href="goimon.html">Gọi Món</a>
+  <a class="nav-link" href="thanhtoan.html">Thanh Toán</a>
+  <a class="nav-link" href="thucdon.html">Thực Đơn</a>
+  <a class="nav-link" href="thongke.html">Thống Kê</a>
+  <a class="nav-link" href="nhanvien.html">Nhân Viên</a>
+  <span class="nav-user" id="navUser"></span>
+  <button class="nav-logout" onclick="logout()">Đăng xuất</button>
+</nav>
+<main>
+  <h2>Tổng quan hệ thống</h2>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icon">🪑</div>
+      <div class="stat-val" id="statOccupied">—</div>
+      <div class="stat-label">Bàn có khách</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">✅</div>
+      <div class="stat-val" id="statEmpty">—</div>
+      <div class="stat-label">Bàn trống</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">📋</div>
+      <div class="stat-val" id="statMenu">—</div>
+      <div class="stat-label">Món ăn</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val" id="statRevenue">—</div>
+      <div class="stat-label">Doanh thu hôm nay</div>
+    </div>
+  </div>
+
+  <h2>Sơ đồ bàn</h2>
+  <button class="refresh-btn" onclick="loadAll()">🔄 Làm mới</button>
+  <div class="tables-grid" id="tablesGrid"></div>
+</main>
+
+<script src="shared.js"></script>
+<script>
+  const user = requireAuth();
+  document.getElementById('navUser').textContent = '👤 ' + user.username;
+
+  async function loadAll() {
+    const [dash, bans] = await Promise.all([
+      apiFetch('/api/dashboard'),
+      apiFetch('/api/ban')
+    ]);
+
+    document.getElementById('statOccupied').textContent = dash.banCoKhach;
+    document.getElementById('statEmpty').textContent = dash.banTrong;
+    document.getElementById('statMenu').textContent = dash.soMonAn;
+    document.getElementById('statRevenue').textContent = fmt(dash.doanhThuHomNay);
+
+    const grid = document.getElementById('tablesGrid');
+    grid.innerHTML = '';
+    bans.forEach(ban => {
+      const div = document.createElement('div');
+      div.className = 'table-card' + (ban.coKhach ? ' occupied' : '');
+      const itemCount = ban.mon ? ban.mon.length : 0;
+      div.innerHTML = `
+        <div class="table-num">🪑 ${ban.soBan}</div>
+        <div class="table-status">
+          <span class="dot ${ban.coKhach?'red':'green'}"></span>
+          ${ban.coKhach ? 'Có khách' : 'Trống'}
+        </div>
+        ${ban.coKhach ? `<div class="table-items">${itemCount} món</div>` : ''}
+      `;
+      div.onclick = () => {
+        if (!ban.coKhach) {
+          location.href = `goimon.html?ban=${ban.soBan}`;
+        } else {
+          location.href = `thanhtoan.html?ban=${ban.soBan}`;
+        }
+      };
+      grid.appendChild(div);
+    });
+  }
+
+  loadAll();
+  setInterval(loadAll, 15000); // auto refresh every 15s
+</script>
+</body>
+</html>

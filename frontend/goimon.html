@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gọi Món — Nhà Hàng</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap');
+:root{--bg:#0f0e0d;--card:#1a1917;--gold:#c9a84c;--gold2:#e8c97a;--text:#f0ebe3;--muted:#7a7167;--border:#2e2b25;--green:#4caf74;--red:#e05a5a;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;gap:8px;height:60px}
+.nav-brand{font-family:'Playfair Display',serif;color:var(--gold);font-size:20px;margin-right:auto}
+.nav-link{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:6px;font-size:14px;transition:.15s;white-space:nowrap}
+.nav-link:hover,.nav-link.active{background:rgba(201,168,76,.1);color:var(--gold)}
+.nav-logout{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;margin-left:8px;font-family:'DM Sans',sans-serif;transition:.15s}
+.nav-logout:hover{border-color:var(--red);color:var(--red)}
+main{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:32px;max-width:1200px;margin:0 auto}
+h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);margin-bottom:20px}
+/* Ban selector */
+.ban-row{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.ban-row label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+select{background:#111009;border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;cursor:pointer}
+select:focus{border-color:var(--gold)}
+/* Menu grid */
+.search-box{width:100%;background:#111009;border:1px solid var(--border);border-radius:8px;padding:11px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:16px}
+.search-box:focus{border-color:var(--gold)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.menu-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:.2s}
+.menu-item:hover{border-color:var(--gold);transform:translateY(-1px)}
+.menu-name{font-weight:600;margin-bottom:4px;font-size:15px}
+.menu-cat{color:var(--muted);font-size:12px;margin-bottom:8px}
+.menu-price{color:var(--gold);font-weight:600}
+.add-btn{background:var(--gold);color:#0f0e0d;border:none;border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;margin-top:8px;transition:.15s;width:100%}
+.add-btn:hover{background:var(--gold2)}
+/* Order panel */
+.order-panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;position:sticky;top:24px;max-height:calc(100vh - 100px);overflow-y:auto}
+.order-items{min-height:80px}
+.order-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.order-item:last-child{border-bottom:none}
+.oi-name{flex:1;font-size:14px}
+.oi-price{color:var(--muted);font-size:12px}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-btn{background:var(--border);border:none;color:var(--text);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;transition:.15s}
+.qty-btn:hover{background:var(--gold);color:#0f0e0d}
+.qty-num{min-width:20px;text-align:center;font-size:14px}
+.remove-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px;transition:.15s}
+.remove-btn:hover{color:var(--red)}
+.order-total{border-top:2px solid var(--border);margin-top:16px;padding-top:16px}
+.total-row{display:flex;justify-content:space-between;font-size:18px;font-weight:600;color:var(--gold);margin-bottom:16px}
+.submit-btn{width:100%;background:var(--gold);color:#0f0e0d;border:none;border-radius:8px;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;letter-spacing:.04em}
+.submit-btn:hover{background:var(--gold2)}
+.submit-btn:disabled{opacity:.4;cursor:not-allowed}
+.empty-msg{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nav-brand">🍽️ Quán Ăn</span>
+  <a class="nav-link" href="dashboard.html">Dashboard</a>
+  <a class="nav-link active" href="goimon.html">Gọi Món</a>
+  <a class="nav-link" href="thanhtoan.html">Thanh Toán</a>
+  <a class="nav-link" href="thucdon.html">Thực Đơn</a>
+  <a class="nav-link" href="thongke.html">Thống Kê</a>
+  <a class="nav-link" href="nhanvien.html">Nhân Viên</a>
+  <button class="nav-logout" onclick="logout()">Đăng xuất</button>
+</nav>
+
+<main>
+  <div>
+    <h2>🍽️ Gọi Món</h2>
+    <div class="ban-row">
+      <label>Chọn bàn:</label>
+      <select id="banSelect" onchange="loadMenu()"></select>
+    </div>
+    <input class="search-box" id="searchBox" placeholder="🔍 Tìm món..." oninput="filterMenu()">
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <div>
+    <div class="order-panel">
+      <h2 style="margin-bottom:16px">🧾 Đơn hàng</h2>
+      <div class="order-items" id="orderItems">
+        <div class="empty-msg">Chưa có món nào</div>
+      </div>
+      <div class="order-total">
+        <div class="total-row"><span>Tổng cộng</span><span id="orderTotal">0 ₫</span></div>
+        <button class="submit-btn" id="submitBtn" onclick="submitOrder()" disabled>Xác nhận gọi món</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+requireAuth();
+
+let menuData = [];
+let orderItems = []; // [{ma, ten, gia, soLuong}]
+
+// Parse ?ban= from URL
+const urlBan = new URLSearchParams(location.search).get('ban');
+
+async function initBans() {
+  const bans = await apiFetch('/api/ban');
+  const sel = document.getElementById('banSelect');
+  bans.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.soBan;
+    opt.textContent = `Bàn ${b.soBan}${b.coKhach?' (có khách)':''}`;
+    sel.appendChild(opt);
+  });
+  if (urlBan) sel.value = urlBan;
+}
+
+async function loadMenu() {
+  menuData = await apiFetch('/api/menu');
+  filterMenu();
+}
+
+function filterMenu() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const filtered = menuData.filter(m =>
+    m.ten.toLowerCase().includes(q) || (m.danhMuc||'').toLowerCase().includes(q)
+  );
+  const grid = document.getElementById('menuGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-msg">Không có món nào</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(m => `
+    <div class="menu-item">
+      <div class="menu-name">${m.ten}</div>
+      <div class="menu-cat">${m.danhMuc||'Chưa phân loại'}</div>
+      <div class="menu-price">${fmt(m.gia)}</div>
+      <button class="add-btn" onclick="addItem('${m.ma}','${m.ten}',${m.gia})">+ Thêm</button>
+    </div>
+  `).join('');
+}
+
+function addItem(ma, ten, gia) {
+  const ex = orderItems.find(i => i.ma === ma);
+  if (ex) { ex.soLuong++; }
+  else { orderItems.push({ma, ten, gia, soLuong:1}); }
+  renderOrder();
+  showToast(`Đã thêm ${ten}`);
+}
+
+function changeQty(ma, delta) {
+  const ex = orderItems.find(i => i.ma === ma);
+  if (!ex) return;
+  ex.soLuong += delta;
+  if (ex.soLuong <= 0) orderItems = orderItems.filter(i => i.ma !== ma);
+  renderOrder();
+}
+
+function removeItem(ma) {
+  orderItems = orderItems.filter(i => i.ma !== ma);
+  renderOrder();
+}
+
+function renderOrder() {
+  const el = document.getElementById('orderItems');
+  const totalEl = document.getElementById('orderTotal');
+  const btn = document.getElementById('submitBtn');
+
+  if (!orderItems.length) {
+    el.innerHTML = '<div class="empty-msg">Chưa có món nào</div>';
+    totalEl.textContent = '0 ₫';
+    btn.disabled = true;
+    return;
+  }
+
+  let total = 0;
+  el.innerHTML = orderItems.map(item => {
+    total += item.gia * item.soLuong;
+    return `
+      <div class="order-item">
+        <div style="flex:1">
+          <div class="oi-name">${item.ten}</div>
+          <div class="oi-price">${fmt(item.gia)} × ${item.soLuong}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${item.ma}',-1)">−</button>
+          <span class="qty-num">${item.soLuong}</span>
+          <button class="qty-btn" onclick="changeQty('${item.ma}',1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem('${item.ma}')">🗑</button>
+      </div>`;
+  }).join('');
+
+  totalEl.textContent = fmt(total);
+  btn.disabled = false;
+}
+
+async function submitOrder() {
+  const soBan = parseInt(document.getElementById('banSelect').value);
+  if (!soBan || !orderItems.length) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Đang xử lý...';
+
+  try {
+    const r = await apiFetch('/api/goimon', {
+      method:'POST',
+      body: JSON.stringify({
+        soBan,
+        mon: orderItems.map(i => ({ma:i.ma, soLuong:i.soLuong}))
+      })
+    });
+    if (r.success) {
+      showToast('✅ Đã gọi món thành công!');
+      orderItems = [];
+      renderOrder();
+      setTimeout(() => location.href='dashboard.html', 1200);
+    } else {
+      alert('Lỗi: ' + r.message);
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận gọi món';
+    }
+  } catch(e) {
+    alert('Không kết nối được server');
+    btn.disabled = false;
+    btn.textContent = 'Xác nhận gọi món';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+initBans();
+loadMenu();
+</script>
+</body>
+</html>

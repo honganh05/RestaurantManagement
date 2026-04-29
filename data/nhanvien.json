@@ -1,0 +1,44 @@
+[
+  {
+    "caLam": "Sáng (6:00-14:00)",
+    "chucVu": "Quản lý",
+    "ma": "NV01",
+    "ten": "Nguyễn Văn A"
+  },
+  {
+    "caLam": "Chiều (14:00-22:00)",
+    "chucVu": "Thu ngân",
+    "ma": "NV02",
+    "ten": "Nguyễn Thị B"
+  },
+  {
+    "caLam": "Chiều (14:00-22:00)",
+    "chucVu": "Phục vụ",
+    "ma": "NV03",
+    "ten": "Trần Văn C"
+  },
+  {
+    "caLam": "Tối (22:00-6:00)",
+    "chucVu": "Bếp trưởng",
+    "ma": "NV04",
+    "ten": "Trần Thị D"
+  },
+  {
+    "caLam": "Tối (22:00-6:00)",
+    "chucVu": "Đầu bếp",
+    "ma": "NV05",
+    "ten": "Lê Văn E"
+  },
+  {
+    "caLam": "Tối (22:00-6:00)",
+    "chucVu": "Bảo vệ",
+    "ma": "NV06",
+    "ten": "Lê Văn G"
+  },
+  {
+    "caLam": "Chiều (14:00-22:00)",
+    "chucVu": "Phục vụ",
+    "ma": "NV07",
+    "ten": "ABCD"
+  }
+]

@@ -1,0 +1,13 @@
+# VS Code 
+.vscode/
+
+# File build C++
+*.exe
+*.out
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log 
+*.log
